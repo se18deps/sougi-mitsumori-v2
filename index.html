@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ja">
+<meta charset="utf-8">
+<title>わが家に合ったお葬式がわかる、かんたん5つの質問</title>
+<meta name="claude:search" content="葬儀の見積もりと提案ツール。5つのかんたんな質問に答えると、合ったお葬式と3つのプランの概算総額が表示され、詳細な見積もりシミュレーターに進めます。白地に深い紫の落ち着いた画面。">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed and formal: a family deciding calmly, nothing loud
+   IDEA the funeral home's own invoice (A 葬儀一式 / B その他 / C 軽減税率 / その他分), filling in as questions are answered
+   PICTURE the live estimate slip: one large total, a proportion bar of A/B/C/立替, and every line item
+   COLOUR white ground, deep lupine violet as the one leading colour, pale lavender panels, ink near-black
+   TYPE Noto Serif JP for titles and the total, Noto Sans JP for everything else
+   LAYOUT laptop: questions left, sticky slip right; phone: title, question, then slip, with a slim sticky total bar */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16141d);--ink:light-dark(#15131c,#f4f3f8);--mute:light-dark(#3f3b4a,#cfcbdd);--line:light-dark(#bdb8cc,#4a4558);--panel:light-dark(#f3f1f8,#211e2b);--v:light-dark(#3f3270,#c2b7f0);--v2:light-dark(#8a7cbf,#7d6fb3);--v3:light-dark(#c9c0e6,#4c4470);--on:light-dark(#ffffff,#16141d);--warn:light-dark(#8a4b12,#e8b37a);--warnbg:light-dark(#fbf1e6,#2e2418)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{border-bottom:1px solid var(--line);padding-block:28px 20px}
+h1{font:700 clamp(28px,4vw,40px)/1.15 "Noto Serif JP",serif;letter-spacing:-.01em;margin:0}
+header p{margin:6px 0 0;color:var(--mute);font-size:16px}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-block:24px 120px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;padding-bottom:64px}}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px;padding:0;list-style:none}
+.steps button{font:inherit;font-size:14px;border:1.5px dashed var(--mute);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 14px;cursor:pointer;min-height:36px}
+.steps button.done{color:var(--v);border:1.5px solid var(--v);font-weight:500}
+.steps button.done::before{content:"✓ "}
+.steps button[aria-current=step]{background:var(--v);color:var(--on);border:1.5px solid var(--v);font-weight:700}
+.steps button[aria-current=step]::before{content:"▶ "}
+.steps button:disabled{cursor:default;color:var(--mute)}
+.q h2{font:700 clamp(22px,3vw,28px)/1.3 "Noto Serif JP",serif;margin:0 0 6px}
+.q .lead{color:var(--mute);margin:0 0 20px;font-size:17px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.card{font:inherit;color:inherit;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:16px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.card:hover{border-color:var(--v2)}
+.card{position:relative}
+.card[aria-pressed=true]{border-color:var(--v);border-width:3px;padding:14.5px;background:var(--panel)}
+.card[aria-pressed=true]::after{content:"✓ 選択中";position:absolute;top:-1px;right:-1px;background:var(--v);color:var(--on);font-size:13px;font-weight:700;padding:3px 10px;border-radius:0 8px 0 8px}
+.card b{font:700 19px/1.3 "Noto Serif JP",serif}
+.card .price{font-size:20px;font-weight:700;white-space:nowrap}
+.card .mem{font-size:14px;color:var(--v);white-space:nowrap}
+.card .gg{font-size:14px;color:var(--mute);margin-top:4px}
+.card .tl{font-size:16px;color:var(--ink)}
+.badge{font-style:normal;font-weight:700;color:var(--warn)}
+.card .ph{width:100%;aspect-ratio:5/2;object-fit:cover;border-radius:6px;margin-bottom:6px}
+.card .ph.wide{aspect-ratio:16/9}
+.thumb{width:96px;aspect-ratio:4/3;object-fit:cover;border-radius:6px;flex:none;background:var(--panel)}
+.lw{display:flex;align-items:center;gap:12px}
+@media(max-width:600px){.thumb{width:72px}.row.rq{grid-template-columns:minmax(0,1fr)}.rq .stepper{justify-self:end}}
+.cards.c3{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr))}
+.card .inc{font-size:14px;color:var(--mute);line-height:1.6}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.row .lbl{font-weight:500}
+.row .sub{display:block;white-space:pre-line;font-size:14px;color:var(--mute);font-weight:400}
+.row .up{font-size:15px;color:var(--mute);white-space:nowrap}
+.tog{display:flex;align-items:center;gap:10px;cursor:pointer}
+.tog input{width:24px;height:24px;accent-color:var(--v);margin:0;flex:none}
+.stepper{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.stepper button{font:inherit;font-size:20px;width:44px;height:44px;border:0;background:var(--panel);color:var(--v);cursor:pointer}
+.stepper button:active{background:var(--v3)}
+.stepper input{width:64px;height:44px;border:0;text-align:center;font:inherit;font-size:16px;background:var(--bg);color:var(--ink)}
+.stepper span{padding:0 10px 0 2px;font-size:15px;color:var(--mute);white-space:nowrap}
+.opt{display:block;margin-top:6px;font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);max-width:100%}
+.mlink{margin:16px 0 0;font-size:15px;color:var(--mute)}
+.mlink a{color:var(--v);font-weight:700}
+.save{border:1.5px solid var(--v);border-radius:10px;padding:16px;margin-top:20px}
+.save p{margin:0}
+.why{margin:10px 0 0;padding-left:1.2em}
+.why li{margin:2px 0}
+.why b{font-size:17px}
+.save b{font-size:22px;color:var(--v);white-space:nowrap}
+.save .btn{display:inline-block;margin-top:14px;text-decoration:none}
+.gnote{background:var(--panel);border-radius:8px;padding:12px 14px;margin:0 0 16px}
+.gnote b{color:var(--v);font-size:18px}
+.gnote span{display:block;font-size:14px;color:var(--mute)}
+.consult{margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
+.consult h3{font:700 20px/1.4 "Noto Serif JP",serif;margin:0 0 12px}
+.cbtn{display:flex;flex-direction:column;gap:2px;text-decoration:none;background:var(--v);color:var(--on);border-radius:10px;padding:14px 18px;min-height:56px}
+.cbtn b{font-size:18px}
+.cbtn span{font-size:14px}
+.cbtn.tel{background:var(--bg);color:var(--v);border:2px solid var(--v);margin-top:14px}
+.cbtn.tel span{font-size:18px;font-weight:700;letter-spacing:.02em}
+.cbtn:focus-visible{outline:3px solid var(--v2);outline-offset:2px}
+.cnote{font-size:14px;color:var(--mute);margin:8px 0 0}
+.tag{display:inline-block;font-size:13px;font-weight:500;color:var(--warn);background:var(--warnbg);border-radius:4px;padding:0 6px;margin-left:6px;vertical-align:1px}
+.nav{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+.btn{font:inherit;font-weight:700;border-radius:8px;padding:10px 22px;min-height:46px;cursor:pointer;border:1.5px solid var(--v);background:var(--v);color:var(--on)}
+.btn.ghost{background:none;color:var(--v)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.card:focus-visible,.steps button:focus-visible{outline:3px solid var(--v2);outline-offset:2px}
+.note{background:var(--warnbg);color:var(--ink);border-radius:8px;padding:12px 14px;font-size:15px;margin-top:16px}
+.slip{background:var(--panel);border-radius:14px;padding:24px;align-self:start}
+@media(min-width:900px){.slip{position:sticky;top:16px;max-height:calc(100svh - 32px);overflow:auto}}
+.slip h3{font:700 18px/1.4 "Noto Serif JP",serif;margin:0}
+.slip .who{font-size:14px;color:var(--mute);margin:2px 0 14px}
+.total{font:700 clamp(40px,6vw,56px)/1 "Noto Serif JP",serif;letter-spacing:-.02em;white-space:nowrap}
+.total small{font-size:.4em;margin-left:4px}
+.tnote{font-size:15px;margin:8px 0 0}
+.tsub{font-size:14px;color:var(--mute);margin:6px 0 16px}
+.bar{display:flex;height:18px;border-radius:4px;overflow:hidden;background:var(--line)}
+.bar i{display:block;height:100%;transition:width .35s}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute);margin:8px 0 18px}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c);vertical-align:-1px}
+.sec{margin-top:14px}
+.sec h4{display:flex;justify-content:space-between;gap:8px;font-size:15px;margin:0 0 4px;padding-bottom:4px;border-bottom:1.5px solid var(--v3)}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:15px;padding:3px 0}
+.li .n{color:var(--mute);font-size:13px}
+.li .a{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.li.neg .a{color:var(--v)}
+.tax{font-size:13px;color:var(--mute);margin-top:12px;line-height:1.8}
+.empty{color:var(--mute);font-size:15px}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--v);color:var(--on);display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.dock b{font:700 22px/1.2 "Noto Serif JP",serif;white-space:nowrap}
+.dock a{color:var(--on);font-size:15px}
+@media(min-width:900px){.dock{display:none}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+/* v2: 入口・5つの質問・ご提案 */
+.urgent{background:var(--warnbg);border-bottom:1px solid var(--line)}
+.urgent .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;padding-block:8px}
+.urgent span{font-size:15px;font-weight:500}
+.urgent a{color:var(--warn);font-weight:700;font-size:19px;text-decoration:none;white-space:nowrap}
+.view{padding-block:28px 80px}
+.doors{display:grid;gap:14px;margin-top:20px;max-width:760px}
+.door{font:inherit;color:inherit;text-align:left;display:flex;flex-direction:column;gap:4px;border:2px solid var(--v);border-radius:12px;padding:20px 22px;background:var(--bg);cursor:pointer;text-decoration:none}
+.door b{font:700 clamp(20px,2.6vw,24px)/1.35 "Noto Serif JP",serif}
+.door span{font-size:16px;color:var(--mute)}
+.door.main{background:var(--v);color:var(--on);padding:26px 24px}
+.door.main span{color:var(--on)}
+.door.main b{font-size:clamp(22px,3vw,28px)}
+.door.urg{border-color:var(--warn);background:var(--warnbg)}
+.door.urg b{color:var(--warn)}
+.door .tel{font-size:22px;font-weight:700;color:var(--warn)}
+.door:focus-visible,.choice:focus-visible{outline:3px solid var(--v2);outline-offset:2px}
+.qwrap{max-width:760px}
+.prog{display:flex;gap:6px;margin:0 0 6px}
+.prog i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.prog i.on{background:var(--v)}
+.qnum{font-size:15px;color:var(--mute);margin:0 0 4px}
+.choices{display:grid;gap:10px;margin-top:16px}
+.choices.pics{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.choice{font:inherit;font-size:18px;color:inherit;text-align:left;background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;position:relative;min-height:56px;display:flex;flex-direction:column;gap:6px}
+.choice:hover{border-color:var(--v2)}
+.choice[aria-pressed=true]{border-color:var(--v);border-width:3px;padding:12.5px 14.5px;background:var(--panel);font-weight:700}
+.choice[aria-pressed=true]::after{content:"✓ 選択中";position:absolute;top:-1px;right:-1px;background:var(--v);color:var(--on);font-size:13px;font-weight:700;padding:3px 10px;border-radius:0 8px 0 8px}
+.choice img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px}
+.qnote{background:var(--panel);border-radius:8px;padding:12px 14px;margin:12px 0 0;font-size:16px}
+.skip{font:inherit;background:none;border:0;color:var(--v);text-decoration:underline;cursor:pointer;font-size:16px;padding:8px 0}
+.prop{max-width:900px}
+.prop .eyebrow{font-size:16px;color:var(--v);font-weight:700;margin:0}
+.prop h2{font:700 clamp(24px,3.4vw,32px)/1.35 "Noto Serif JP",serif;margin:4px 0 12px}
+.prop h3{font:700 20px/1.4 "Noto Serif JP",serif;margin:28px 0 10px}
+.prop .intro{font-size:17px;margin:0}
+.reasons{margin:0;padding-left:1.4em;font-size:17px}
+.reasons li{margin:4px 0}
+.points{margin:8px 0 0;padding-left:1.2em;color:var(--mute);font-size:15px}
+.ests{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.est{border:1.5px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.est.rec{border:3px solid var(--v);background:var(--panel)}
+.est .k{font-weight:700;font-size:17px}
+.est.rec .k{color:var(--v)}
+.est .pn{font-size:15px;color:var(--mute)}
+.est .amt{font:700 30px/1.2 "Noto Serif JP",serif;white-space:nowrap;margin-top:4px}
+.est .amt small{font-size:.5em}
+.est .mem{font-size:15px;color:var(--v);font-weight:500}
+.est img{width:100%;aspect-ratio:5/2;object-fit:cover;border-radius:6px}
+.est .btn{margin-top:auto}
+.est .sp{flex:1}
+.cmp{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.cmp th,.cmp td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.cmp th{font-weight:700;background:var(--panel)}
+.cmp td+td,.cmp th+th{text-align:center}
+.cmp td.n{white-space:nowrap}
+.backprop{display:flex;align-items:center;gap:8px;width:100%;font:inherit;font-size:17px;font-weight:700;color:var(--v);background:var(--panel);border:2px solid var(--v);border-radius:10px;padding:12px 16px;margin:0 0 18px;cursor:pointer;min-height:52px;text-align:left}
+.backprop:focus-visible{outline:3px solid var(--v2);outline-offset:2px}
+.cmpwrap{overflow-x:auto}
+.actions{display:flex;flex-direction:column;gap:12px;margin-top:24px;max-width:520px}
+.actions .btn{min-height:56px;font-size:18px}
+.incl{font-size:15px;color:var(--mute);margin:10px 0 0}
+.toplink{font:inherit;background:none;border:0;color:var(--v);cursor:pointer;font-size:15px;padding:0;text-decoration:underline}
+[hidden]{display:none!important}
+</style>
+
+<div class="urgent"><div class="wrap"><span>お急ぎの方・ご逝去された方はお電話ください</span><a id="urgTel" href="#"></a></div></div>
+<header><div class="wrap">
+  <h1 id="h1"></h1>
+  <p id="hsub"></p>
+</div></header>
+
+<section class="wrap view" id="vHome"></section>
+<section class="wrap view" id="vQuiz"><div class="qwrap" id="quiz"></div></section>
+<section class="wrap view" id="vProp"><div class="prop" id="prop"></div></section>
+
+<main class="wrap" id="vSim">
+  <section>
+    <button type="button" class="backprop" id="toProp" hidden>← ご提案（お見積もり総額の目安）に戻る</button>
+    <ol class="steps" id="steps"></ol>
+    <div class="q" id="q"></div>
+    <div class="nav">
+      <button class="btn ghost" id="back" type="button">戻る</button>
+      <button class="btn" id="next" type="button">次へ</button>
+    </div>
+  </section>
+  <aside class="slip" id="slip" aria-live="polite"></aside>
+</main>
+<div class="dock" id="dock"><span>概算合計 <b id="dockTotal">—</b></span><a href="#slip">内訳を見る</a></div>
+
+<script src="pricing.js"></script>
+<script src="advisor.js"></script>
+<script>
+{
+const P = window.FUNERAL_PRICING;
+const yen = n => Math.round(n).toLocaleString('ja-JP') + '円';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STEPS = [
+  { id: 'member',   label: '①ルピナス安らぎ会' },
+  { id: 'format',   label: '②お葬式の形式' },
+  { id: 'plan',     label: '③お葬式のプラン' },
+  { id: 'care',     label: '④搬送・安置費用' },
+  { id: 'encoffin', label: '⑤納棺費用' },
+  { id: 'venue',    label: '⑥会場費用・霊柩車・遺影写真' },
+  { id: 'guests',   label: '⑦会葬者人数と会葬御礼品' },
+  { id: 'other',    label: '⑧その他（斎場使用料や仕出し、送迎の車など立替分）' },
+  { id: 'result',   label: 'お見積結果' }
+];
+const COPY = {
+  format: ['ご葬儀の形式をお選びください', 'お通夜・告別式を行うか、火葬のみでお見送りするかをお選びください。'],
+  plan: ['プランをお選びください', 'プラン料金には下に記載の品目が含まれます。会員価格は安らぎ会会員の2割引後の金額です。'],
+  member: ['安らぎ会の会員ですか', '会員の方は葬儀一式（プラン料金）が2割引になります。追加項目は割引の対象外です。'],
+  care: ['ご遺体の搬送と安置について', 'お亡くなりになった場所から会館までの搬送と、ご安置中に必要なものです。'],
+  encoffin: ['納棺の方法をお選びください', '通常の納棺はプランに含まれています。'],
+  venue: ['会場・霊柩車・遺影写真', '必要なものにチェックを入れてください。'],
+  guests: ['会葬者の人数の目安', '会葬御礼品と会葬礼状の数量に使います。おおよその人数で構いません。'],
+  other: ['その他（立替分）', '斎場使用料やお弁当、送迎の車など、当社が立て替えてお支払いする費用です。'],
+  result: ['お見積もり結果', '選ばれた内容での概算です。実際のお見積もりは担当者がご説明いたします。']
+};
+const SECTION = { A: '葬儀一式 A', B: '葬儀その他 B', C: '葬儀その他 C（軽減税率8%）', other: 'その他分（立替）' };
+const COLORS = { A: 'var(--v)', B: 'var(--v2)', C: 'var(--v3)', other: 'var(--mute)' };
+
+function freshValues(format) {
+  const v = {};
+  P.items.forEach(it => {
+    if (it.input !== 'people') v[it.id] = it.default ?? (it.input === 'qty' ? 0 : false);
+    if (it.options) v[it.id + '@'] = it.optionDefault || it.default;
+  });
+  return { values: v, guests: { ...P.guestDefaults[format || 'hall'] } };
+}
+let S = window.claude?.hot?.data?.S || { step: 0, format: null, planId: null, member: null, ...freshValues('hall') };
+
+const opt = it => it.options ? (P.options[it.options].find(o => o.id === S.values[it.id + '@']) || P.options[it.options][0]) : null;
+const free = it => it.memberFree && S.member;
+const priceTxt = it => free(it) ? '会員は無料' : yen(it.unitPrice);
+const optSel = it => `<select class="opt" data-opt="${it.id}" aria-label="${esc(it.label)}の商品">${P.options[it.options].map(o => `<option value="${o.id}" ${opt(it).id === o.id ? 'selected' : ''}>${esc(o.label)} ${yen(o.unitPrice)}${o.section === 'C' ? '（軽減税率8%）' : ''}</option>`).join('')}</select>`;
+const plan = () => P.plans.find(p => p.id === S.planId);
+const visible = it => it.enabled !== false && S.format && it.formats.includes(S.format) && (!it.plans || it.plans.includes(S.planId));
+const reached = i => i === 0 || (i === 1 && S.member !== null) || (i === 2 && S.member !== null && !!S.format) || (i >= 3 && S.member !== null && !!S.planId);
+
+function lines() {
+  const out = { A: [], B: [], C: [], other: [] };
+  const p = plan();
+  if (p) {
+    out.A.push({ label: '葬儀一式（' + p.name + '）', qty: 1, amount: p.price });
+    if (S.member) out.A.push({ label: '安らぎ会会員 葬儀一式より2割引', qty: 1, amount: -Math.round(p.price * P.memberDiscountRate), neg: true });
+  }
+  P.items.filter(visible).forEach(it => {
+    const v = S.values[it.id];
+    let qty = 0, unit = it.unitPrice, label = it.label, section = it.section;
+    const o = opt(it);
+    if (o) { unit = o.unitPrice; label = it.plainLabel ? it.label : it.label + '（' + o.label + '）'; section = o.section || section; }
+    if (it.input === 'check') qty = v ? 1 : 0;
+    else if (it.input === 'fixed') qty = 1;
+    else if (it.input === 'qty') qty = +v || 0;
+    else if (it.input === 'people') qty = it.people === 'all' ? S.guests.wake * (S.format === 'hall') + S.guests.funeral : S.guests[it.people];
+    else if (it.input === 'choice') { const c = it.choices.find(c => c.id === v); unit = c.unitPrice; label = c.label; qty = unit ? 1 : 0; }
+    if (o && !o.unitPrice) qty = 0;
+    if (free(it)) { unit = 0; label += '（会員サービス）'; }
+    if (qty > 0) out[section].push({ label, qty, unit, amount: unit * qty, prov: it.provisional, free: free(it), showQty: it.input === 'qty' || it.input === 'people' });
+  });
+  return out;
+}
+
+function renderSteps() {
+  document.getElementById('steps').innerHTML = STEPS.map((s, i) =>
+    `<li><button type="button" data-go="${i}" ${i === S.step ? 'aria-current="step"' : ''} class="${i < S.step ? 'done' : ''}" ${reached(i) ? '' : 'disabled'}>${s.label}</button></li>`).join('');
+}
+
+function rowCheck(it) {
+  return `<div class="row"><label class="tog"><input type="checkbox" data-id="${it.id}" ${S.values[it.id] ? 'checked' : ''}>${thumb(it)}<span class="lbl">${esc(it.label)}${it.provisional ? '<span class="tag">仮単価</span>' : ''}${it.hint ? `<span class="sub">${esc(it.hint)}</span>` : ''}</span></label><span class="up">${priceTxt(it)}</span></div>`;
+}
+function thumb(it) { return it.image ? `<img class="thumb" src="${esc(it.image)}" alt="" loading="lazy">` : ''; }
+function stepper(key, val, unit, max) {
+  return `<div class="stepper"><button type="button" data-dec="${key}" aria-label="減らす">−</button><input inputmode="numeric" data-num="${key}" data-max="${max}" value="${val}" aria-label="数量"><span>${esc(unit)}</span><button type="button" data-inc="${key}" aria-label="増やす">＋</button></div>`;
+}
+function rowItem(it) {
+  if (it.input === 'check') return rowCheck(it);
+  if (it.input === 'choice') return it.choices.map(c => `<div class="row"><label class="tog"><input type="radio" name="${it.id}" data-radio="${it.id}" value="${c.id}" ${S.values[it.id] === c.id ? 'checked' : ''}><span class="lbl">${esc(c.label)}</span></label><span class="up">${yen(c.unitPrice)}</span></div>`).join('');
+  if (it.input === 'fixed') return `<div class="row"><span class="lw">${thumb(it)}<span class="lbl">${esc(it.label)}${it.hint ? `<span class="sub">${esc(it.hint)}</span>` : ''}</span></span><span class="up">${priceTxt(it)}</span></div>`;
+  if (it.input === 'qty') return `<div class="row rq"><span class="lw">${thumb(it)}<span class="lbl">${esc(it.label)}${it.options ? optSel(it) : `<span class="sub">1${esc(it.unit.replace('分', ''))}あたり ${yen(it.unitPrice)}${it.priceNote ? '（' + esc(it.priceNote) + '）' : ''}</span>`}</span></span>${stepper(it.id, S.values[it.id], it.unit, it.max)}</div>`;
+  return '';
+}
+
+function renderQ() {
+  const id = STEPS[S.step].id, title = STEPS[S.step].label, lead = COPY[id][1];
+  let body = '';
+  if (id === 'format') {
+    body = `<div class="cards">${P.formats.map(f => `<button type="button" class="card" data-format="${f.id}" aria-pressed="${S.format === f.id}">${f.image ? `<img class="ph wide" src="${esc(f.image)}" alt="${esc(f.label)}のイメージ">` : ''}<b>${esc(f.label)}</b><span class="inc">${esc(f.note)}</span><span class="mem">${P.plans.filter(p => p.enabled !== false && p.format === f.id).length}プラン ／ ${yen(Math.min(...P.plans.filter(p => p.enabled !== false && p.format === f.id).map(p => p.price)))}から</span></button>`).join('')}</div>`;
+  } else if (id === 'plan') {
+    body = `<div class="cards">${P.plans.filter(p => p.enabled !== false && p.format === S.format).map(p => `<button type="button" class="card" data-plan="${p.id}" aria-pressed="${S.planId === p.id}">${p.image ? `<img class="ph" src="${esc(p.image)}" alt="${esc(p.name)}の祭壇">` : ''}<b>${esc(p.name)}</b><span class="tl">${esc(p.tagline || '')}${p.badge ? `<em class="badge">【${esc(p.badge)}】</em>` : ''}</span>${p.guestGuide ? `<span class="gg">${esc(p.guestGuide)}</span>` : ''}<span class="price">${yen(p.price)}</span><span class="mem">会員価格 ${yen(p.price * (1 - P.memberDiscountRate))}</span><span class="inc">${p.includes.map(esc).join('・')}</span></button>`).join('')}</div>`;
+  } else if (id === 'member') {
+    body = `<div class="cards">${[[true, '会員です', '葬儀一式が2割引になります'], [false, '会員ではない', '通常価格で計算します']].map(([v, t, n]) => `<button type="button" class="card" data-member="${v}" aria-pressed="${S.member === v}"><b>${t}</b><span class="inc">${n}</span></button>`).join('')}</div>${P.membershipUrl ? `<p class="mlink"><a href="${esc(P.membershipUrl)}" target="_blank" rel="noopener">ルピナス安らぎ会とは？</a>　入会すると葬儀一式が2割引、会場使用料が無料になります。</p>` : ''}`;
+  } else if (id === 'encoffin') {
+    const it = P.items.find(i => i.id === 'encoffin');
+    body = `<div class="cards c3">${it.choices.map(c => `<button type="button" class="card" data-choice="${c.id}" aria-pressed="${S.values.encoffin === c.id}">${c.image ? `<img class="ph wide" src="${esc(c.image)}" alt="${esc(c.label)}のイメージ">` : ''}<b>${esc(c.label)}</b><span class="price">${c.unitPrice ? '＋' + yen(c.unitPrice) : '追加料金なし'}</span>${c.hint ? `<span class="inc">${esc(c.hint)}</span>` : ''}</button>`).join('')}</div>`;
+  } else if (id === 'guests') {
+    const g = [['funeral', S.format === 'hall' ? '葬儀・告別式の会葬者' : 'お見送りに来られる方']];
+    if (S.format === 'hall') g.unshift(['wake', 'お通夜の会葬者']);
+    body = `<div class="rows">${g.map(([k, t]) => `<div class="row"><span class="lbl">${t}</span>${stepper('g:' + k, S.guests[k], '名', 500)}</div>`).join('')}</div>
+      <div class="rows" style="margin-top:20px">${P.items.filter(i => visible(i) && i.input === 'people').map(i => `<div class="row"><span class="lbl">${esc(i.label)}${i.options ? optSel(i) : ''}</span><span class="up">${i.options ? '' : '1つ ' + yen(i.unitPrice)}</span></div>`).join('')}</div>
+      <p class="empty" style="margin-top:12px">食品の御礼品は軽減税率8%（C）、タオルは10%（B）で計上します。</p>`;
+  } else if (id === 'result') {
+    const t = totals();
+    body = `<p style="font-size:18px;margin:0 0 8px">概算合計は <b style="font-size:24px">${yen(t.grand)}</b> です。</p>
+      <p class="empty" style="margin:0">内訳は${matchMedia('(min-width:900px)').matches ? '右側' : '下'}のお見積もりをご覧ください。</p>
+      ${saveBox()}
+      ${t.prov ? '<p class="note">「仮単価」と表示された項目は、正式な単価が決まっていないため仮の金額で計算しています。</p>' : ''}
+      ${consultBox()}
+      <p style="margin-top:20px"><button class="btn ghost" type="button" id="reset">最初からやり直す</button></p>`;
+  } else {
+    body = `<div class="rows">${P.items.filter(i => visible(i) && i.step === id).map(rowItem).join('')}</div>`;
+  }
+  document.getElementById('q').innerHTML = `<h2>${title}</h2><p class="lead">${lead}</p>${body}`;
+  const back = document.getElementById('back'), next = document.getElementById('next');
+  back.disabled = S.step === 0;
+  next.hidden = id === 'result';
+  next.disabled = !reached(S.step + 1);
+  next.textContent = S.step === STEPS.length - 2 ? 'お見積結果を見る' : '次へ';
+}
+
+function consultBox() {
+  const c = P.contact; if (!c) return '';
+  return `<div class="consult"><h3>このお見積もりについて相談する</h3>
+    ${c.email ? `<a class="cbtn" id="mailBtn" href="mailto:${esc(c.email)}"><b>この内容で相談する</b><span>試算した内容を担当者に伝えて相談できます</span></a>
+    <p class="cnote">メールアプリが開き、お見積もりの内容と日時が入った状態になります。お名前とご連絡先を書き添えて送信してください。開かない場合は ${esc(c.email)} 宛にお送りください。</p>` : ''}
+    ${c.phone ? `<a class="cbtn tel" href="tel:${esc(c.phone.replace(/[^0-9+]/g, ''))}"><b>電話で相談する</b><span>${esc(c.phone)}</span></a>` : ''}
+  </div>`;
+}
+function mailHref() {
+  const c = P.contact, t = totals(), p = plan(), d = new Date();
+  const pad = n => String(n).padStart(2, '0');
+  const when = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const out = [`お見積もりシミュレーターからのご相談（${when}）`, '', `プラン：${p ? p.name : '未選択'}`, `安らぎ会：${S.member ? '会員' : '会員ではない'}`, ''];
+  ['A', 'B', 'C', 'other'].forEach(k => {
+    if (!t.L[k].length) return;
+    out.push(`【${SECTION[k]}】`);
+    t.L[k].forEach(l => out.push(`・${l.label}${l.showQty ? `（${l.unit.toLocaleString('ja-JP')}円×${l.qty}）` : ''}：${l.neg ? '−' + yen(-l.amount) : l.free ? '無料' : yen(l.amount)}`));
+  });
+  out.push('', `概算合計：${yen(t.grand)}（税込）`, '', 'お名前：', 'ご連絡先（電話番号）：', 'ご相談内容：');
+  const sub = `お見積もりの相談（${when}）`;
+  return `mailto:${c.email}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(out.join('\n'))}`;
+}
+function saveBox() {
+  const p = plan(); if (!p) return '';
+  const disc = Math.round(p.price * P.memberDiscountRate);
+  const frees = P.items.filter(it => visible(it) && it.memberFree && (it.input === 'fixed' || S.values[it.id]));
+  const freeSum = frees.reduce((a, it) => a + it.unitPrice, 0);
+  const total = disc + freeSum;
+  if (total <= 0) return '';
+  const freeTxt = frees.map(it => `${esc(it.label)}${yen(it.unitPrice)}（税込）`).join('・');
+  const lines = `<ul class="why"><li>葬儀一式2割引分の <b>${yen(disc)}</b>（税込）引き！</li>${frees.length ? `<li>さらに${freeTxt}が無料となり、トータル <b>${yen(total)}</b> もお得！</li>` : ''}</ul>`;
+  if (S.member) return `<div class="save"><p>安らぎ会会員価格で計算しています。会員でない場合より <b>${yen(total)}</b> お得です。</p>${lines}</div>`;
+  const t = totals();
+  return `<div class="save"><p>ルピナス安らぎ会の会員なら、このお見積もりが <b>${yen(total)}</b> お得になります。</p>${lines}<p class="empty" style="margin:4px 0 0">会員価格での合計 ${yen(t.grand - total)}</p>${P.membershipUrl ? `<a class="btn" href="${esc(P.membershipUrl)}" target="_blank" rel="noopener">安らぎ会の入会案内を見る</a>` : ''}</div>`;
+}
+function totals() {
+  const L = lines(), sum = k => L[k].reduce((a, l) => a + l.amount, 0);
+  const t = { L, A: sum('A'), B: sum('B'), C: sum('C'), other: sum('other') };
+  t.invoice = t.A + t.B + t.C; t.grand = t.invoice + t.other;
+  t.prov = Object.values(L).flat().some(l => l.prov);
+  return t;
+}
+
+function renderSlip() {
+  const t = totals(), p = plan();
+  const slip = document.getElementById('slip');
+  document.getElementById('dockTotal').textContent = p ? yen(t.grand) : '—';
+  if (!p) { slip.innerHTML = `<h3>お見積もり</h3><p class="who">概算・税込</p><p class="empty">安らぎ会・お葬式の形式・プランをお選びいただくと、ここに金額が表示されます。</p>`; return; }
+  const parts = ['A', 'B', 'C', 'other'].filter(k => t[k] > 0);
+  const sec = k => t.L[k].length ? `<div class="sec"><h4><span>${SECTION[k]}</span><span>${yen(t[k])}</span></h4>${t.L[k].map(l => `<div class="li${l.neg ? ' neg' : ''}"><span>${esc(l.label)}${l.prov ? '<span class="tag">仮</span>' : ''}${l.showQty ? `<span class="n">　${yen(l.unit)} × ${l.qty}</span>` : ''}</span><span class="a">${l.neg ? '−' + yen(-l.amount) : l.free ? '無料' : yen(l.amount)}</span></div>`).join('')}</div>` : '';
+  const t10 = t.A + t.B, t8 = t.C;
+  slip.innerHTML = `<h3>お見積もり</h3><p class="who">${esc(p.name)}${S.member ? '・安らぎ会会員' : ''}・概算・税込</p>
+    <div class="total">${Math.round(t.grand).toLocaleString('ja-JP')}<small>円</small></div>
+    <p class="tnote">現時点で選択された条件に基づく概算総額です。</p>
+    <p class="tsub">葬儀ご請求額 ${yen(t.invoice)} ＋ 立替分 ${yen(t.other)}</p>
+    <div class="bar" role="img" aria-label="金額の内訳の割合">${parts.map(k => `<i style="width:${t[k] / t.grand * 100}%;background:${COLORS[k]}"></i>`).join('')}</div>
+    <div class="legend">${parts.map(k => `<span style="--c:${COLORS[k]}">${k === 'other' ? '立替' : k}</span>`).join('')}</div>
+    ${['A', 'B', 'C', 'other'].map(sec).join('')}
+    <p class="tax">10%対象 ${yen(t10)}（内消費税 ${yen(t10 - t10 / 1.1)}）<br>8%対象 ${yen(t8)}（内消費税 ${yen(t8 - t8 / 1.08)}）<br>立替分は消費税計算の対象外です。<br>※お布施は含まれておりません。</p>`;
+}
+
+function render() { renderSteps(); renderQ(); renderSlip(); }
+function go(i) { if (i >= 0 && i < STEPS.length && reached(i)) { S.step = i; render(); document.querySelector('.q h2')?.scrollIntoView({ block: 'nearest' }); } }
+function setNum(key, n, max) {
+  n = Math.max(0, Math.min(max, Math.round(+n || 0)));
+  if (key.startsWith('g:')) S.guests[key.slice(2)] = n; else S.values[key] = n;
+}
+
+document.addEventListener('click', e => {
+  const m = e.target.closest('#mailBtn'); if (m) { m.href = mailHref(); return; }
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.go) go(+d.go);
+  else if (d.format) { if (S.format !== d.format) { Object.assign(S, { format: d.format, planId: null }, freshValues(d.format)); } go(2); }
+  else if (d.plan) {
+    if (S.planId !== d.plan) {
+      const n = +((P.plans.find(x => x.id === d.plan).guestGuide || '').match(/\d+/) || [0])[0];
+      if (n) { S.guests.funeral = n; if (S.format === 'hall') S.guests.wake = n; }
+    }
+    S.planId = d.plan; go(3);
+  }
+  else if (d.member) { S.member = d.member === 'true'; go(S.planId ? 2 : 1); }
+  else if (d.choice) { S.values.encoffin = d.choice; render(); }
+  else if (d.inc || d.dec) {
+    const key = d.inc || d.dec, inp = b.parentNode.querySelector('input');
+    setNum(key, +inp.value + (d.inc ? 1 : -1), +inp.dataset.max); render();
+  }
+  else if (b.id === 'next') go(S.step + 1);
+  else if (b.id === 'back') go(S.step - 1);
+  else if (b.id === 'reset') { S = { step: 0, format: null, planId: null, member: null, ...freshValues('hall') }; render(); }
+});
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.id) { S.values[el.dataset.id] = el.checked; renderSlip(); }
+  if (el.dataset.radio) { S.values[el.dataset.radio] = el.value; renderSlip(); }
+  if (el.dataset.opt) { S.values[el.dataset.opt + '@'] = el.value; render(); }
+  if (el.dataset.num) { setNum(el.dataset.num, el.value, +el.dataset.max); render(); }
+});
+
+/* ===== v2: 入口・かんたん5つの質問・ご提案 ===== */
+const AD = window.FUNERAL_ADVISOR;
+const Q = AD.questions;
+let V = window.claude?.hot?.data?.V || { view: 'home', q: 0, a: {} };
+const telHref = () => 'tel:' + P.contact.phone.replace(/[^0-9+]/g, '');
+const choiceOf = (qid, id) => Q.find(q => q.id === qid).choices.find(c => c.id === id);
+
+const SID = Math.random().toString(36).slice(2, 10); // 画面を開くたびに変わる匿名の番号（離脱率の集計用）
+function track(ev, extra) {
+  const url = AD.analytics && AD.analytics.endpoint; if (!url) return;
+  const body = JSON.stringify({ ev, sid: SID, answers: V.a, ...extra });
+  try { navigator.sendBeacon ? navigator.sendBeacon(url, body) : fetch(url, { method: 'POST', body, mode: 'no-cors', keepalive: true }); } catch (e) {}
+}
+
+// 指定した条件での概算総額（シミュレーターと同じ計算を使う）
+function estimate(planId, guests, oneday, gifts, member) {
+  const keep = S, p = P.plans.find(x => x.id === planId);
+  S = { step: 0, format: p.format, planId, member, ...freshValues(p.format) };
+  S.guests = p.format === 'hall' ? { wake: oneday ? 0 : guests, funeral: guests } : { wake: 0, funeral: guests };
+  if (gifts) { S.values['giftFuneral@'] = 'towel660'; S.values['giftWake@'] = 'towel660'; S.values['letter@'] = 'letter88'; }
+  const t = totals(); S = keep; return t.grand;
+}
+
+// 回答 → 第1段階 形式 → 第2段階 人数・式場 → 第3段階 価値観・予算
+function diagnose() {
+  const a = V.a, vals = a.values || [];
+  const people = choiceOf('people', a.people || 'unknown');
+  const style = a.style ? choiceOf('style', a.style) : null;
+  const kind = style ? style.kind : 'consult';
+  const L = AD.hallLadder, at = i => L[Math.max(0, Math.min(L.length - 1, i))];
+  let base = L.indexOf(people.hallPlan);
+  if (a.scope === 'wide' && base < L.indexOf('hall60')) base++;
+  const up = vals.some(v => AD.valueEffects[v].stepUp) ? 1 : 0;
+  const gifts = vals.some(v => AD.valueEffects[v].gifts);
+  const g = people.guests;
+  let opts;
+  const noun = id => P.plans.find(p => p.id === id).format === 'direct' ? '火葬式' : (id === 'hall30' || id === 'hall40' || id === 'hall50' ? '家族葬' : 'お葬式');
+  if (kind === 'twoday' || kind === 'oneday') {
+    const r = base + up;
+    opts = [
+      r - 1 >= 0 && r - 1 !== r ? { role: 'low', plan: at(r - 1) } : null,
+      { role: 'rec', plan: at(r) },
+      r + 1 < L.length ? { role: 'high', plan: at(r + 1) } : null
+    ];
+    if (r <= 0) opts[0] = null;
+  } else if (kind === 'farewell') {
+    opts = [{ role: 'low', plan: 'direct8' }, { role: 'rec', plan: 'direct12' }, { role: 'high', plan: 'hall30', label: 'お通夜・お葬式も行う小さな家族葬' }];
+  } else if (kind === 'direct') {
+    opts = [null, { role: 'rec', plan: 'direct8' }, { role: 'high', plan: 'direct12', label: 'ご面会とお花の時間を持てる火葬式' }];
+  } else {
+    opts = [{ role: 'low', plan: 'direct12', label: '儀式を控えめにした火葬式' }, { role: 'rec', plan: at(base) }, { role: 'high', plan: at(base + 1) }];
+  }
+  opts = opts.filter(Boolean).filter(o => P.plans.some(p => p.id === o.plan && p.enabled !== false));
+  const oneday = kind === 'oneday';
+  opts.forEach(o => {
+    o.label = o.label || (o.role === 'low' ? '費用を抑えた' : o.role === 'rec' ? 'ご希望に合った' : 'お花をさらに充実させた') + noun(o.plan);
+    const fmt = P.plans.find(p => p.id === o.plan).format;
+    o.total = estimate(o.plan, g, oneday && fmt === 'hall', gifts, false);
+    o.member = estimate(o.plan, g, oneday && fmt === 'hall', gifts, true);
+  });
+  const rec = opts.find(o => o.role === 'rec');
+
+  // 提案文
+  const familyOnly = a.scope === 'close' || a.scope === 'family' || vals.includes('time');
+  const k = AD.kinds[kind];
+  let title;
+  if (kind === 'twoday' || kind === 'oneday' || kind === 'consult') {
+    title = (vals.includes('flowers') ? 'お花に囲まれ、' : vals.includes('personal') ? '故人様らしさを大切に、' : vals.includes('hospitality') ? '参列の方々をおもてなしし、' : '')
+      + (familyOnly ? 'ご家族でゆっくりとお別れする' : '大切な方々とお見送りする')
+      + (kind === 'oneday' ? '一日葬' : noun(rec.plan));
+  } else {
+    title = (vals.includes('flowers') || kind === 'farewell' ? 'お花を手向け、' : '') + '心を込めてお見送りする' + '火葬式';
+  }
+  const who = a.scope === 'close' ? 'ごく身近なご家族で' : a.scope === 'family' ? 'ご家族やご親族を中心に' : a.scope === 'friends' ? 'ご家族と親しかったご友人とで' : a.scope === 'wide' ? 'お世話になった方々にもお集まりいただき' : 'ご家族で';
+  const intro = `${who}、故人様との最後の時間を${kind === 'direct' ? '静かに' : 'ゆっくりと'}過ごされたい方におすすめのお葬式です。`
+    + (vals.includes('flowers') ? '季節のお花を取り入れ、ご家族の皆様で想い出を語り合えるお別れをご提案いたします。' : '');
+  const reasons = [];
+  if (kind !== 'consult') {
+    if (familyOnly && kind !== 'direct') reasons.push('ご家族だけで落ち着いて過ごせる空間');
+    reasons.push(k.reason);
+  } else reasons.push('はじめての方にも分かりやすい、標準的なお葬式');
+  vals.forEach(v => { const r = AD.valueEffects[v].reason; if (!reasons.includes(r)) reasons.push(r); });
+  if (reasons.length < 3) reasons.push(`${people.label === 'まだ分からない' ? '' : people.label + 'の'}ご参列に合わせた式場と祭壇`);
+  if (reasons.length < 3) reasons.push('分かりやすい料金で、追加の費用も事前にご説明');
+  const points = vals.map(v => AD.valueEffects[v].point);
+
+  // 予算との差（予算は判定に使わず、差がある場合に案内だけする）
+  const b = a.budget ? choiceOf('budget', a.budget) : null;
+  let budgetNote = '';
+  if (b && b.max && rec.total > b.max) {
+    const low = opts.find(o => o.total <= b.max) || opts.find(o => o.member <= b.max && o.role !== 'high');
+    budgetNote = `ご希望の内容の目安は ${yen(rec.total)} です。ご予算（${b.label}）に近づけるには、`
+      + (low ? `「${low.label}」（${yen(low.total)}${low.total > b.max ? '、会員なら ' + yen(low.member) : ''}）` : '内容の見直し')
+      + 'や、安らぎ会のご入会による割引もご検討いただけます。お気軽にご相談ください。';
+  }
+  return { kind, oneday, opts, rec, title, intro, reasons: reasons.slice(0, 3), points, budgetNote, guests: g, gifts };
+}
+
+function renderHome() {
+  const h = AD.home;
+  document.getElementById('vHome').innerHTML = `<h2 class="q" style="font:700 clamp(24px,3.4vw,32px)/1.35 'Noto Serif JP',serif;margin:0">${esc(h.heading)}</h2>
+    <p style="font-size:17px;margin:8px 0 0">${esc(h.lead)}</p>
+    <div class="doors">
+      <button type="button" class="door main" data-view="quiz"><b>${esc(h.advisor.title)}</b><span>${esc(h.advisor.sub)}</span></button>
+      <button type="button" class="door" data-view="sim"><b>${esc(h.simulator.title)}</b><span>${esc(h.simulator.sub)}</span></button>
+      <a class="door urg" href="${telHref()}" data-urgent="1"><b>${esc(h.urgent.title)}</b><span>${esc(h.urgent.sub)}</span><span class="tel">☎ ${esc(P.contact.phone)}</span></a>
+    </div>
+    <p class="mlink">${esc(h.noInput)}</p>`;
+}
+
+function renderQuiz() {
+  const q = Q[V.q], cur = V.a[q.id];
+  const sel = id => q.type === 'multi' ? (cur || []).includes(id) : cur === id;
+  const pics = q.choices.some(c => c.image);
+  const answered = q.type === 'multi' ? (cur || []).length > 0 : !!cur;
+  document.getElementById('quiz').innerHTML = `<div class="prog" aria-hidden="true">${Q.map((_, i) => `<i class="${i <= V.q ? 'on' : ''}"></i>`).join('')}</div>
+    <p class="qnum">質問 ${V.q + 1} / ${Q.length}</p>
+    <div class="q"><h2>${esc(q.title)}</h2></div>
+    ${q.note ? `<p class="qnote">${esc(q.note)}</p>` : ''}
+    <div class="choices${pics ? ' pics' : ''}">${q.choices.map(c => `<button type="button" class="choice" data-ans="${c.id}" aria-pressed="${sel(c.id)}">${c.image ? `<img src="${esc(c.image)}" alt="" loading="lazy">` : ''}${esc(c.label)}</button>`).join('')}</div>
+    ${q.type === 'multi' ? `<p class="empty" style="margin-top:8px">${(cur || []).length} / ${q.max} つ選択中</p>` : ''}
+    <div class="nav">
+      <button class="btn ghost" type="button" id="qBack">戻る</button>
+      ${q.type === 'multi' || q.skippable ? `<span style="display:flex;gap:12px;align-items:center">${q.skippable && !answered ? '<button class="skip" type="button" id="qSkip">答えずに進む</button>' : ''}<button class="btn" type="button" id="qNext" ${answered || q.skippable ? '' : 'disabled'}>${V.q === Q.length - 1 ? 'ご提案を見る' : '次へ'}</button></span>` : ''}
+    </div>`;
+}
+
+function renderProp() {
+  const d = diagnose(), compare = V.compare;
+  const plan = id => P.plans.find(p => p.id === id);
+  const allInc = [...new Set(d.opts.flatMap(o => plan(o.plan).includes))];
+  const sameInc = allInc.filter(i => d.opts.every(o => plan(o.plan).includes.includes(i))), diffInc = allInc.filter(i => !sameInc.includes(i));
+  document.getElementById('prop').innerHTML = `<p class="eyebrow">ご家族におすすめのお葬式</p>
+    <h2>${esc(d.title)}</h2>
+    <p class="intro">${esc(d.intro)}</p>
+    <h3>おすすめする${d.reasons.length}つの理由</h3>
+    <ol class="reasons">${d.reasons.map(r => `<li>${esc(r)}</li>`).join('')}</ol>
+    ${d.points.length ? `<ul class="points">${d.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>` : ''}
+    <h3 id="ests">お見積もり総額の目安</h3>
+    <div class="ests">${d.opts.map(o => { const p = plan(o.plan); return `<div class="est${o.role === 'rec' ? ' rec' : ''}">
+      ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.name)}の祭壇">` : ''}
+      <span class="k">${o.role === 'rec' ? '⭐ ' : ''}${esc(o.label)}</span>
+      <span class="pn">${esc(p.name)}（${esc(p.tagline)}）</span>
+      <span class="amt">${Math.round(o.total).toLocaleString('ja-JP')}<small>円</small></span>
+      <span class="mem">安らぎ会会員なら ${yen(o.member)}</span>
+      <span class="sp"></span>
+      <button type="button" class="btn${o.role === 'rec' ? '' : ' ghost'}" data-detail="${o.plan}">このプランで詳しく見積もる</button>
+    </div>`; }).join('')}</div>
+    <p class="incl">概算総額（税込）には、プラン料金・ご遺体の搬送（10キロまで）・ドライアイス2日分・会場使用料・霊柩車・遺影写真・呉市斎場使用料（呉市在住の場合）${d.gifts ? '・会葬御礼品と会葬礼状（' + d.guests + '名分）' : ''}を含みます。お布施、お料理${d.gifts ? '' : '、会葬御礼品'}は含みません。${d.oneday ? '一日葬はお通夜を行わない内容で計算しています。' : ''}</p>
+    ${d.budgetNote ? `<p class="note">${esc(d.budgetNote)}</p>` : ''}
+    <div class="actions">
+      <button type="button" class="btn" data-detail="${d.rec.plan}">この内容で詳しく見積もりをする</button>
+      <button type="button" class="btn ghost" id="cmpBtn" aria-expanded="${!!compare}">${compare ? '比較表を閉じる' : d.opts.length + 'つのプランの違いを見る'}</button>
+    </div>
+    ${compare ? `<div class="cmpwrap"><table class="cmp"><thead><tr><th></th>${d.opts.map(o => `<th>${o.role === 'rec' ? '⭐ ' : ''}${esc(plan(o.plan).name)}</th>`).join('')}</tr></thead><tbody>
+      <tr><td>内容</td>${d.opts.map(o => `<td>${esc(plan(o.plan).tagline)}</td>`).join('')}</tr>
+      <tr><td>会葬者の目安</td>${d.opts.map(o => `<td>${esc((plan(o.plan).guestGuide || '').replace('※', ''))}</td>`).join('')}</tr>
+      <tr><td>プラン料金</td>${d.opts.map(o => `<td class="n">${yen(plan(o.plan).price)}</td>`).join('')}</tr>
+      <tr><td>概算総額</td>${d.opts.map(o => `<td class="n"><b>${yen(o.total)}</b></td>`).join('')}</tr>
+      <tr><td>会員の概算総額</td>${d.opts.map(o => `<td class="n">${yen(o.member)}</td>`).join('')}</tr>
+      ${diffInc.map(i => `<tr><td>${esc(i)}</td>${d.opts.map(o => `<td>${plan(o.plan).includes.includes(i) ? '○' : '—'}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div><p class="incl">どのプランにも含まれるもの：${sameInc.map(esc).join('・')}</p>` : ''}
+    <h3>スタッフに無料で相談する</h3>
+    <div style="max-width:520px">
+      <a class="cbtn" id="propMail" href="mailto:${esc(P.contact.email)}"><b>この内容で相談する</b><span>ご回答とおすすめの内容を担当者に伝えて相談できます</span></a>
+      <p class="cnote">メールアプリが開き、ご回答とおすすめの内容が入った状態になります。お名前とご連絡先を書き添えて送信してください。</p>
+      <a class="cbtn tel" href="${telHref()}"><b>電話で相談する</b><span>${esc(P.contact.phone)}</span></a>
+    </div>
+    <p style="margin-top:24px"><button class="btn ghost" type="button" id="redo">質問に答え直す</button></p>`;
+  return d;
+}
+
+function propMailHref() {
+  const d = diagnose(), dt = new Date(), pad = n => String(n).padStart(2, '0');
+  const when = `${dt.getFullYear()}年${dt.getMonth() + 1}月${dt.getDate()}日 ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+  const out = [`かんたん5つの質問からのご相談（${when}）`, ''];
+  Q.forEach(q => { const v = V.a[q.id]; out.push(`${q.title}`, `　→ ${v ? [].concat(v).map(id => choiceOf(q.id, id).label).join('、') : '未回答'}`); });
+  out.push('', `ご提案：${d.title}`);
+  d.opts.forEach(o => out.push(`・${o.role === 'rec' ? '★' : ''}${o.label}（${P.plans.find(p => p.id === o.plan).name}）：概算 ${yen(o.total)}／会員 ${yen(o.member)}`));
+  out.push('', 'お名前：', 'ご連絡先（電話番号）：', 'ご相談内容：');
+  return `mailto:${P.contact.email}?subject=${encodeURIComponent('お葬式の相談（' + when + '）')}&body=${encodeURIComponent(out.join('\n'))}`;
+}
+
+const HEAD = {
+  home: [AD.title, 'いくつかの質問にお答えいただくだけで、ご家族に合ったお葬式と費用の目安が分かります。'],
+  quiz: [AD.title, '当てはまるものをお選びください。分からない質問は「まだ分からない」などをお選びいただけます。'],
+  prop: ['ご家族へのご提案', 'ご回答をもとに、おすすめのお葬式と費用の目安をご案内します。金額はすべて税込の概算です。'],
+  sim: ['葬儀お見積もりシミュレーター', '質問に順にお答えいただくと、概算のお見積もりが右側（スマートフォンでは下）に表示されます。金額はすべて税込です。']
+};
+function show(view) {
+  V.view = view;
+  const ids = { home: 'vHome', quiz: 'vQuiz', prop: 'vProp', sim: 'vSim' };
+  Object.entries(ids).forEach(([k, id]) => document.getElementById(id).hidden = k !== view);
+  document.getElementById('dock').hidden = view !== 'sim';
+  document.getElementById('h1').textContent = HEAD[view][0];
+  document.getElementById('hsub').innerHTML = esc(HEAD[view][1]) + (view !== 'home' ? ' <button type="button" class="toplink" data-view="home">トップに戻る</button>' : '');
+  if (view === 'home') renderHome();
+  if (view === 'quiz') renderQuiz();
+  if (view === 'prop') renderProp();
+  if (view === 'sim') render();
+  document.getElementById('toProp').hidden = !(view === 'sim' && V.fromProp);
+}
+function nextQ() {
+  track('answer', { q: Q[V.q].id });
+  if (V.q < Q.length - 1) { V.q++; renderQuiz(); }
+  else { const d = diagnose(); track('result', { rec: d.rec.plan, opts: d.opts.map(o => o.plan) }); V.compare = false; show('prop'); }
+  window.scrollTo({ top: 0 });
+}
+
+document.addEventListener('click', e => {
+  const t = e.target;
+  if (t.closest('#propMail')) { t.closest('#propMail').href = propMailHref(); track('consult', { via: 'mail' }); return; }
+  if (t.closest('[data-urgent]')) { track('urgent'); return; }
+  const b = t.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.view) { if (d.view === 'quiz') { V.q = 0; track('start'); } if (d.view === 'sim') V.fromProp = false; show(d.view); window.scrollTo({ top: 0 }); }
+  else if (d.ans) {
+    const q = Q[V.q];
+    if (q.type === 'multi') {
+      let cur = V.a[q.id] || [];
+      cur = cur.includes(d.ans) ? cur.filter(x => x !== d.ans) : cur.length < q.max ? [...cur, d.ans] : [...cur.slice(1), d.ans];
+      V.a[q.id] = cur; renderQuiz();
+    } else if (q.skippable) { V.a[q.id] = d.ans; renderQuiz(); }
+    else { V.a[q.id] = d.ans; nextQ(); }
+  }
+  else if (b.id === 'qNext') nextQ();
+  else if (b.id === 'qSkip') { delete V.a[Q[V.q].id]; nextQ(); }
+  else if (b.id === 'qBack') { if (V.q > 0) { V.q--; renderQuiz(); } else show('home'); }
+  else if (b.id === 'cmpBtn') { V.compare = !V.compare; renderProp(); if (V.compare) track('compare'); }
+  else if (b.id === 'toProp') { show('prop'); document.getElementById('ests').scrollIntoView({ block: 'start' }); }
+  else if (b.id === 'redo') { V.a = {}; V.q = 0; show('quiz'); window.scrollTo({ top: 0 }); }
+  else if (d.detail) {
+    const dg = diagnose(), p = P.plans.find(x => x.id === d.detail);
+    S = { step: 0, format: p.format, planId: p.id, member: null, ...freshValues(p.format) };
+    S.guests = p.format === 'hall' ? { wake: dg.oneday ? 0 : dg.guests, funeral: dg.guests } : { wake: 0, funeral: dg.guests };
+    if (dg.gifts) { S.values['giftFuneral@'] = 'towel660'; S.values['giftWake@'] = 'towel660'; S.values['letter@'] = 'letter88'; }
+    track('detail', { plan: p.id });
+    V.fromProp = true;
+    show('sim'); window.scrollTo({ top: 0 });
+  }
+});
+document.getElementById('urgTel').href = telHref();
+document.getElementById('urgTel').textContent = '☎ ' + P.contact.phone;
+
+window.claude?.hot?.snapshot?.(() => ({ S, V }));
+show(V.view);
+}
+</script>
