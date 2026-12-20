@@ -459,7 +459,8 @@ const SID = Math.random().toString(36).slice(2, 10); // 画面を開くたびに
 function track(ev, extra) {
   const url = AD.analytics && AD.analytics.endpoint; if (!url) return;
   const body = JSON.stringify({ ev, sid: SID, answers: V.a, ...extra });
-  try { navigator.sendBeacon ? navigator.sendBeacon(url, body) : fetch(url, { method: 'POST', body, mode: 'no-cors', keepalive: true }); } catch (e) {}
+  // Googleにログイン中のブラウザでも確実に届くよう、Cookieを付けずに送る
+  try { fetch(url, { method: 'POST', body, mode: 'no-cors', credentials: 'omit', keepalive: true, headers: { 'Content-Type': 'text/plain;charset=utf-8' } }).catch(() => {}); } catch (e) {}
 }
 
 // 指定した条件での概算総額（シミュレーターと同じ計算を使う）
