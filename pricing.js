@@ -13,6 +13,13 @@ window.FUNERAL_PRICING = {
   membershipUrl: "https://www.lupinushall.com/%E3%81%8A%E8%91%AC%E5%BC%8F%E8%B2%BB%E7%94%A8%E3%81%8C%E3%81%8A%E5%AE%89%E3%81%8F%E3%81%AA%E3%82%8B%E3%81%8A%E5%BE%97%E3%81%AA%E4%BC%9A%E5%93%A1%E5%88%B6%E5%BA%A6-%E3%83%AB%E3%83%94%E3%83%8A%E3%82%B9%E5%AE%89%E3%82%89%E3%81%8E%E4%BC%9A/",
   // お見積結果の相談ボタン。mail 宛に見積もり内容入りのメールを作成、phone に電話をかけます
   contact: { email: "lupinusstaff@gmail.com", phone: "0120-117-628" },
+  // 安らぎ会の会員制度（2026-12-20 会社回答）
+  // joinFee: 通常の入会金。campaign に期間と金額を入れると、その期間だけ入会金が変わります（例: { fee: 5000, from: "2027-01-01", until: "2027-03-31", label: "春の入会キャンペーン" }）
+  membership: {
+    joinFee: 10000,
+    campaign: null,
+    terms: ["ご利用まで有効期限はありません", "一回のご利用で会員資格は終了します", "会員ご本人から3親等までのご親族に適用できます"]
+  },
   memberDiscountRate: 0.2,          // 安らぎ会会員：葬儀一式Aのみ2割引
   taxRates: { A: 0.10, B: 0.10, C: 0.08 }, // その他分（立替）は請求書の税計算の対象外
 
@@ -31,20 +38,22 @@ window.FUNERAL_PRICING = {
    * guests.recommended: 推奨人数（提案画面で超過の注意を出す目安）
    * guests.capacity: 最大人数の目安（2026-12-20 会社回答。会館により異なる）。null は未設定で判定しません
  * 会館ごとの対応プランは halls を参照
+ * 比較表用（空欄の項目は表示しません。内容が決まったら入れてください）:
+ *   altar: 祭壇の規模 / flowers: 生花の量 / recommendedFor: おすすめするお客様
    */
   plans: [
     // テスト追加（2026-12-06）：家族葬30プランの内容＋寺院対応費込み。料金は30プランと同じ仮置き
-    { id: "family30", enabled: false, guests: { recommended: 10, capacity: 20 }, format: "hall",   name: "ルピナス家族会館専用30プラン", tagline: "寺院を呼べる家族葬最安値", badge: "", image: "img/hall30.jpg",  guestGuide: "※会葬者10名程度", price: 330000,  includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式","寺院対応（御本尊・仏具一式・焼香設備）"] },
-    { id: "hall30",  guests: { recommended: 10, capacity: 20 }, format: "hall",   name: "家族葬30プラン", tagline: "少人数でのお別れ", badge: "", image: "img/hall30.jpg",  guestGuide: "※会葬者10名程度", price: 330000,  includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式"] },
-    { id: "hall40",  guests: { recommended: 20, capacity: 30 }, format: "hall",   name: "家族葬40プラン", tagline: "一般的な家族葬", badge: "好評！", image: "img/hall40.jpg",  guestGuide: "※会葬者20名程度", price: 440000,  includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式"] },
-    { id: "hall50",  guests: { recommended: 30, capacity: 50 }, format: "hall",   name: "家族葬50プラン", tagline: "ゆったりした家族葬", badge: "推奨！", image: "img/hall50.jpg",  guestGuide: "※会葬者30名程度", price: 550000,  includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式"] },
-    { id: "hall60",  guests: { recommended: 50, capacity: 60 }, format: "hall",   name: "お葬式60プラン", tagline: "一般的なお葬式", badge: "", image: "img/hall60.jpg",  guestGuide: "※会葬者50名程度", price: 660000,  includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式"] },
-    { id: "hall70",  guests: { recommended: 60, capacity: 80 }, format: "hall",   name: "お葬式70プラン", tagline: "お花の多いお葬式", badge: "", image: "img/hall70.jpg",  guestGuide: "※会葬者60名程度", price: 770000,  includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式"] },
-    { id: "hall80",  guests: { recommended: 60, capacity: 100 }, format: "hall",   name: "お葬式80プラン", tagline: "ゆったりしたお葬式", badge: "", image: "img/hall80.jpg",  guestGuide: "※会葬者60名程度", price: 880000,  includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式"] },
-    { id: "hall100", guests: { recommended: 80, capacity: 120 }, format: "hall",   name: "お葬式100プラン", tagline: "お花のラインが際立つお葬式", badge: "", image: "img/hall100.jpg", guestGuide: "※会葬者80名程度", price: 1100000, includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式","メモリアルメッセージ"] },
-    { id: "hall150", guests: { recommended: 100, capacity: 120 }, format: "hall",   name: "お葬式150プラン", tagline: "最上級花祭壇でのお葬式", badge: "", image: "img/hall150.jpg", guestGuide: "※会葬者100名程度", price: 1650000, includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式","メモリアルメッセージ"] },
-    { id: "direct8", guests: { recommended: 5, capacity: null }, format: "direct", name: "直葬8プラン", tagline: "小さい火葬式", badge: "", image: "img/direct8.jpg",   guestGuide: "※会葬者5名程度", price: 88000,   includes: ["お棺","布団","納棺用具","役所手続","骨箱"] },
-    { id: "direct12",guests: { recommended: 5, capacity: null }, format: "direct", name: "直葬12プラン", tagline: "お見送り火葬式（面会あり）", badge: "", image: "img/direct12.jpg",  guestGuide: "※会葬者5名程度", price: 132000,  includes: ["お棺","布団","納棺用具","役所手続","骨箱","線香","ローソク","花束（棺の上）"] }
+    { id: "family30", enabled: false, guests: { recommended: 10, capacity: 20 }, altar: "", flowers: "", recommendedFor: "", format: "hall",   name: "ルピナス家族会館専用30プラン", tagline: "寺院を呼べる家族葬最安値", badge: "", image: "img/hall30.jpg",  guestGuide: "※会葬者10名程度", price: 330000,  includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式","寺院対応（御本尊・仏具一式・焼香設備）"] },
+    { id: "hall30",  guests: { recommended: 10, capacity: 20 }, altar: "", flowers: "", recommendedFor: "", format: "hall",   name: "家族葬30プラン", tagline: "少人数でのお別れ", badge: "", image: "img/hall30.jpg",  guestGuide: "※会葬者10名程度", price: 330000,  includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式"] },
+    { id: "hall40",  guests: { recommended: 20, capacity: 30 }, altar: "", flowers: "", recommendedFor: "", format: "hall",   name: "家族葬40プラン", tagline: "一般的な家族葬", badge: "好評！", image: "img/hall40.jpg",  guestGuide: "※会葬者20名程度", price: 440000,  includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式"] },
+    { id: "hall50",  guests: { recommended: 30, capacity: 50 }, altar: "", flowers: "", recommendedFor: "", format: "hall",   name: "家族葬50プラン", tagline: "ゆったりした家族葬", badge: "推奨！", image: "img/hall50.jpg",  guestGuide: "※会葬者30名程度", price: 550000,  includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式"] },
+    { id: "hall60",  guests: { recommended: 50, capacity: 60 }, altar: "", flowers: "", recommendedFor: "", format: "hall",   name: "お葬式60プラン", tagline: "一般的なお葬式", badge: "", image: "img/hall60.jpg",  guestGuide: "※会葬者50名程度", price: 660000,  includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式"] },
+    { id: "hall70",  guests: { recommended: 60, capacity: 80 }, altar: "", flowers: "", recommendedFor: "", format: "hall",   name: "お葬式70プラン", tagline: "お花の多いお葬式", badge: "", image: "img/hall70.jpg",  guestGuide: "※会葬者60名程度", price: 770000,  includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式"] },
+    { id: "hall80",  guests: { recommended: 60, capacity: 100 }, altar: "", flowers: "", recommendedFor: "", format: "hall",   name: "お葬式80プラン", tagline: "ゆったりしたお葬式", badge: "", image: "img/hall80.jpg",  guestGuide: "※会葬者60名程度", price: 880000,  includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式"] },
+    { id: "hall100", guests: { recommended: 80, capacity: 120 }, altar: "", flowers: "", recommendedFor: "", format: "hall",   name: "お葬式100プラン", tagline: "お花のラインが際立つお葬式", badge: "", image: "img/hall100.jpg", guestGuide: "※会葬者80名程度", price: 1100000, includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式","メモリアルメッセージ"] },
+    { id: "hall150", guests: { recommended: 100, capacity: 120 }, altar: "", flowers: "", recommendedFor: "", format: "hall",   name: "お葬式150プラン", tagline: "最上級花祭壇でのお葬式", badge: "", image: "img/hall150.jpg", guestGuide: "※会葬者100名程度", price: 1650000, includes: ["祭壇","祭壇生花","お棺","布団","納棺用具","役所手続","線香","ローソク","儀式進行","骨箱","アルバム","後飾り一式","メモリアルメッセージ"] },
+    { id: "direct8", guests: { recommended: 5, capacity: null }, altar: "", flowers: "", recommendedFor: "", format: "direct", name: "直葬8プラン", tagline: "小さい火葬式", badge: "", image: "img/direct8.jpg",   guestGuide: "※会葬者5名程度", price: 88000,   includes: ["お棺","布団","納棺用具","役所手続","骨箱"] },
+    { id: "direct12",guests: { recommended: 10, capacity: null }, altar: "", flowers: "", recommendedFor: "", format: "direct", name: "直葬12プラン", tagline: "お見送り火葬式（面会あり）", badge: "", image: "img/direct12.jpg",  guestGuide: "※会葬者10名程度", price: 132000,  includes: ["お棺","布団","納棺用具","役所手続","骨箱","線香","ローソク","花束（棺の上）"] }
   ],
 
   /*
@@ -121,7 +130,7 @@ window.FUNERAL_PRICING = {
     { name: "ルピナスホール阿賀",   plans: ["hall30","hall40","hall50","hall60","hall70","hall80","hall100","hall150"] },
     { name: "ルピナスホール呉本通", plans: ["direct8","direct12","hall30","hall40","hall50","hall60","hall70","hall80","hall100","hall150"] },
     { name: "ルピナスホール焼山",   plans: ["direct8","direct12","hall30","hall40","hall50","hall60","hall70","hall80","hall100","hall150"] },
-    { name: "ルピナス新広",         plans: ["direct8","hall30","hall40","hall50","hall60","hall70","hall80","hall100","hall150"] },
+    { name: "ルピナス新広",         plans: ["hall30","hall40","hall50","hall60","hall70","hall80","hall100","hall150"] },
     { name: "ルピナス家族会館",     plans: ["direct8","direct12","hall30","hall40"] }
   ],
 
