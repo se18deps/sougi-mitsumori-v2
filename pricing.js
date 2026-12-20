@@ -31,7 +31,7 @@ window.FUNERAL_PRICING = {
     { id: "oneday", label: "一日葬", baseFormat: "hall", image: "img/hall40.jpg", note: "お通夜を行わず、一日でご葬儀・告別式を行います",
       hideItems: ["giftWake", "bentoWake", "hallPrev"],
       defaults: { hall7th: false },  // 一日葬では初七日の会場使用料を最初は含めない
-      priceNote: "当社では一日葬の場合も、事前の式場準備やご安置などが必要となるため、基本プラン料金は二日葬と同額です。" }
+      priceNote: "当社では一日葬の場合も、事前の式場準備やご安置などが必要となるため、基本プラン料金は二日葬と同額です。\n※24時間安置のため" }
   ],
 
   /*
