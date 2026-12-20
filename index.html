@@ -212,6 +212,15 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-block:24p
 <script src="pricing.js"></script>
 <script src="advisor.js"></script>
 <script>
+// 必要なファイルが読み込めなかったときに、白紙ではなく原因を表示する
+if (!window.FUNERAL_PRICING || !window.FUNERAL_ADVISOR) {
+  const miss = [!window.FUNERAL_PRICING && 'pricing.js', !window.FUNERAL_ADVISOR && 'advisor.js'].filter(Boolean).join('、');
+  document.getElementById('h1').textContent = 'ページを表示できませんでした';
+  document.getElementById('hsub').textContent = miss + ' が読み込めませんでした。index.html と同じ場所に ' + miss + ' があるか、ファイル名が正しいかご確認ください。';
+  document.getElementById('vSim').hidden = true; document.getElementById('dock').hidden = true;
+}
+</script>
+<script>
 {
 const P = window.FUNERAL_PRICING;
 const yen = n => Math.round(n).toLocaleString('ja-JP') + '円';
