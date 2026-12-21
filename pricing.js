@@ -86,24 +86,24 @@ window.FUNERAL_PRICING = {
     { id: "hearseHall", section: "B", formats: ["hall"],   step: "venue", label: "霊柩車（洋型タイプ）", image: "img/hearse.jpg", unitPrice: 38500, input: "check", default: true },
     { id: "hearseDir",  section: "B", formats: ["direct"], step: "venue", label: "斎場までの霊柩車", image: "img/hearse.jpg", unitPrice: 38500, input: "check", default: true },
     // 供物生花（2026-12-20 追加）。1対あたりの金額。ホール葬・一日葬は0〜5対、直葬は0〜3対
-    { id: "flowerStd", saving: "祭壇のお花で十分な場合など", section: "B", formats: ["hall","direct"], step: "venue", group: "flowers", label: "生花1対（通常タイプ）", unitPrice: 22000, input: "qty", unit: "対", default: 0, max: 5, maxByFormat: { direct: 3 } },
-    { id: "flowerL", saving: "祭壇のお花で十分な場合など", section: "B", formats: ["hall","direct"], step: "venue", group: "flowers", label: "生花大1対（色花多め）", unitPrice: 33000, input: "qty", unit: "対", default: 0, max: 5, maxByFormat: { direct: 3 } },
-    { id: "flowerSp", saving: "祭壇のお花で十分な場合など", section: "B", formats: ["hall","direct"], step: "venue", group: "flowers", label: "生花特1対（胡蝶蘭入）", unitPrice: 55000, input: "qty", unit: "対", default: 0, max: 5, maxByFormat: { direct: 3 } },
+    { id: "flowerStd", image: "img/flower-std.jpg", saving: "祭壇のお花で十分な場合など", section: "B", formats: ["hall","direct"], step: "venue", group: "flowers", label: "生花1対（通常タイプ）", unitPrice: 22000, input: "qty", unit: "対", default: 0, max: 5, maxByFormat: { direct: 3 } },
+    { id: "flowerL", image: "img/flower-l.jpg", saving: "祭壇のお花で十分な場合など", section: "B", formats: ["hall","direct"], step: "venue", group: "flowers", label: "生花大1対（色花多め）", unitPrice: 33000, input: "qty", unit: "対", default: 0, max: 5, maxByFormat: { direct: 3 } },
+    { id: "flowerSp", image: "img/flower-sp.jpg", saving: "祭壇のお花で十分な場合など", section: "B", formats: ["hall","direct"], step: "venue", group: "flowers", label: "生花特1対（胡蝶蘭入）", unitPrice: 55000, input: "qty", unit: "対", default: 0, max: 5, maxByFormat: { direct: 3 } },
     { id: "portrait", saving: "あらかじめご自身でご準備されている場合など", section: "B", formats: ["hall","direct"], step: "venue", label: "遺影写真（額・リボン付き）", image: "img/portrait.jpg", unitPrice: 25300, input: "check", default: true },
 
-    { id: "giftWake", saving: "身内だけなので必要ない場合など", section: "C", formats: ["hall"],          step: "guests", label: "通夜会葬御礼品", input: "people", people: "wake",    options: "gifts", default: "none" },
-    { id: "giftFuneral", saving: "身内だけなので必要ない場合など", section: "C", formats: ["hall","direct"], step: "guests", label: "葬儀会葬御礼品", input: "people", people: "funeral", options: "gifts", default: "none" },
-    { id: "letter", saving: "身内だけなので必要ない場合など", section: "B", formats: ["hall","direct"], step: "guests", label: "会葬礼状", unitPrice: 88, input: "people", people: "all", options: "letters", default: "none", plainLabel: true },
+    { id: "giftWake", image: "img/gift-wake.jpg", saving: "身内だけなので必要ない場合など", section: "C", formats: ["hall"],          step: "guests", label: "通夜会葬御礼品", input: "people", people: "wake",    options: "gifts", default: "none" },
+    { id: "giftFuneral", image: "img/gift-funeral.jpg", saving: "身内だけなので必要ない場合など", section: "C", formats: ["hall","direct"], step: "guests", label: "葬儀会葬御礼品", input: "people", people: "funeral", options: "gifts", default: "none" },
+    { id: "letter", image: "img/letter.jpg", saving: "身内だけなので必要ない場合など", section: "B", formats: ["hall","direct"], step: "guests", label: "会葬礼状", unitPrice: 88, input: "people", people: "all", options: "letters", default: "none", plainLabel: true },
 
     { id: "crematorium", section: "other", formats: ["hall","direct"], step: "other", label: "呉市斎場使用料", input: "choice", default: "kure",
       choices: [
         { id: "kure",  label: "呉市斎場使用料（故人の住民票が呉市の場合）",     unitPrice: 21000 },
         { id: "other", label: "呉市斎場使用料（故人の住民票が呉市以外の場合）", unitPrice: 72000 }
       ] },
-    { id: "bentoWake", saving: "身内だけなので必要ない場合など", section: "other", formats: ["hall"],          step: "other", label: "通夜弁当", input: "qty", unit: "個", default: 0, max: 100, options: "bento", optionDefault: "bento1620" },
-    { id: "bentoFuneral", saving: "身内だけなので必要ない場合など", section: "other", formats: ["hall","direct"], step: "other", label: "葬儀弁当", input: "qty", unit: "個", default: 0, max: 100, options: "bento", optionDefault: "bento1620" },
-    { id: "bus", saving: "身内の車で斎場に行く場合など", section: "other", formats: ["hall","direct"], step: "other", label: "貸切マイクロバス", unitPrice: 42000, input: "qty", unit: "台", default: 0, max: 3 },
-    { id: "taxi", saving: "身内の車で斎場に行く場合など", section: "other", formats: ["hall","direct"], step: "other", label: "貸切タクシー", unitPrice: 22000, input: "qty", unit: "台", default: 0, max: 5 },
+    { id: "bentoWake", image: "img/bento-wake.jpg", saving: "身内だけなので必要ない場合など", section: "other", formats: ["hall"],          step: "other", label: "通夜弁当", input: "qty", unit: "個", default: 0, max: 100, options: "bento", optionDefault: "bento1620" },
+    { id: "bentoFuneral", image: "img/bento-funeral.jpg", saving: "身内だけなので必要ない場合など", section: "other", formats: ["hall","direct"], step: "other", label: "葬儀弁当", input: "qty", unit: "個", default: 0, max: 100, options: "bento", optionDefault: "bento1620" },
+    { id: "bus", image: "img/bus.jpg", saving: "身内の車で斎場に行く場合など", section: "other", formats: ["hall","direct"], step: "other", label: "貸切マイクロバス", unitPrice: 42000, input: "qty", unit: "台", default: 0, max: 3 },
+    { id: "taxi", image: "img/taxi.jpg", saving: "身内の車で斎場に行く場合など", section: "other", formats: ["hall","direct"], step: "other", label: "貸切タクシー", unitPrice: 22000, input: "qty", unit: "台", default: 0, max: 5 },
     { id: "temple",      section: "B", formats: ["hall"], plans: ["hall30"], step: "other", label: "寺院対応費（御本尊・仏具一式・焼香設備・儀式進行）", unitPrice: 55000, input: "check", default: false, hint: "家族葬30プランは和室でのお別れルーム葬のため、ご希望の場合のみお選びください。\n※お布施は含まれておりません" }
   ],
 

@@ -44,9 +44,9 @@ window.FUNERAL_ADVISOR = {
       choices: [
         { id: "twoday",  label: "お通夜とお葬式を行い、ゆっくりお別れしたい", kind: "twoday", image: "img/format-hall.jpg" },
         { id: "oneday",  label: "お葬式を一日で行いたい", kind: "oneday", image: "img/hall40.jpg" },
-        { id: "farewell",label: "儀式は控えめにして、お花を手向ける時間を持ちたい", kind: "farewell", image: "img/direct12.jpg" },
+        { id: "farewell",label: "儀式は控えめにして、お花を手向ける時間を持ちたい", kind: "farewell", image: "img/style-farewell.jpg" },
         { id: "direct",  label: "儀式を行わず、火葬を中心にしたい", kind: "direct", image: "img/format-direct.jpg" },
-        { id: "consult", label: "どのような方法がよいか相談したい", kind: "consult" }
+        { id: "consult", label: "どのような方法がよいか相談したい", kind: "consult", image: "img/style-consult.jpg" }
       ] },
     { id: "values", title: "お葬式で特に大切にしたいことは何ですか？", note: "2つまでお選びいただけます。", type: "multi", max: 2,
       choices: [

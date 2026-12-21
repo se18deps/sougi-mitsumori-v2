@@ -393,7 +393,7 @@ function renderQ() {
     body = `<div class="rows">${g.map(([k, t]) => `<div class="row"><span class="lbl">${t}</span>${stepper('g:' + k, S.guests[k], '名', 500)}</div>`).join('')}</div>
       ${S.format === 'oneday' ? '<p class="empty" style="margin-top:8px">一日葬のため、通夜の人数と通夜の御礼品はありません。</p>' : ''}
       <div class="rows" style="margin-top:20px">${P.items.filter(i => visible(i) && i.input === 'people').map(i => { const o = opt(i), on = o && o.unitPrice > 0, ov = S.qo && S.qo[i.id] != null;
-        return `<div class="row rq"><span class="lbl">${esc(i.label)}${i.options ? optSel(i) : ''}${on ? `<span class="sub">数量 ${qtyOf(i)}${i.id === 'letter' ? '枚' : '個'}${ov ? `（人数とは別に変更済み）<button type="button" class="skip" data-qreset="${i.id}">人数に合わせる</button>` : '（会葬者の人数に合わせています。下で変更できます）'}</span>` : ''}</span>${on ? stepper('q:' + i.id, qtyOf(i), i.id === 'letter' ? '枚' : '個', 999) : ''}</div>`; }).join('')}</div>
+        return `<div class="row rq"><span class="lw">${thumb(i)}<span class="lbl">${esc(i.label)}${i.options ? optSel(i) : ''}${on ? `<span class="sub">数量 ${qtyOf(i)}${i.id === 'letter' ? '枚' : '個'}${ov ? `（人数とは別に変更済み）<button type="button" class="skip" data-qreset="${i.id}">人数に合わせる</button>` : '（会葬者の人数に合わせています。下で変更できます）'}</span>` : ''}</span></span>${on ? stepper('q:' + i.id, qtyOf(i), i.id === 'letter' ? '枚' : '個', 999) : ''}</div>`; }).join('')}</div>
       <p class="empty" style="margin-top:12px">食品の御礼品は軽減税率8%（C）、タオルは10%（B）で計上します。${esc(window.FUNERAL_ADVISOR.giftNote || '')}</p>`;
   } else if (id === 'result') {
     const t = totals();
