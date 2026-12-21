@@ -190,6 +190,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;padding-block:24p
 .actions .btn{min-height:56px;font-size:18px}
 .incl{font-size:15px;color:var(--mute);margin:10px 0 0}
 .toplink{font:inherit;background:none;border:0;color:var(--v);cursor:pointer;font-size:15px;padding:0;text-decoration:underline}
+.pnote{font-size:14px;color:var(--mute);margin:16px 0 0}
 .priv{font-size:14px;color:var(--mute);margin:20px 0 0;max-width:760px}
 .priv a{color:var(--v);font-weight:700}
 .sugg{border:1.5px dashed var(--mute);border-radius:10px;padding:12px 16px;margin-top:14px}
@@ -370,6 +371,7 @@ function dayCompare(planId) {
   const f = t => esc(t.replace('{price}', price).replace('{venue}', venue));
   return `<details class="fold"><summary>一日葬と二日葬の違いを見る</summary><div class="cmpwrap"><table class="cmp"><thead><tr><th></th><th>二日葬</th><th>一日葬</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r[0])}</td><td>${f(r[1])}</td><td>${f(r[2])}</td></tr>`).join('')}</tbody></table></div></details>`;
 }
+const PHOTO_NOTE = '<p class="pnote">※写真はイメージです。</p>';
 function renderQ() {
   const id = STEPS[S.step].id, title = STEPS[S.step].label, lead = COPY[id][1];
   let body = '';
@@ -407,6 +409,7 @@ function renderQ() {
   } else {
     body = `<div class="rows">${P.items.filter(i => visible(i) && i.step === id).map((it, i, arr) => (it.group && it.group !== arr[i - 1]?.group ? `<h3 class="grp">${it.group === 'flowers' ? '供物生花（祭壇の両脇に飾るお花）' : ''}</h3>` : '') + rowItem(it)).join('')}</div>`;
   }
+  if (body.includes('<img') || id === 'result') body += PHOTO_NOTE;
   document.getElementById('q').innerHTML = `<h2>${title}</h2><p class="lead">${lead}</p>${body}`;
   const back = document.getElementById('back'), next = document.getElementById('next');
   back.disabled = S.step === 0;
@@ -739,7 +742,7 @@ function renderQuiz() {
     <div class="nav">
       <button class="btn ghost" type="button" id="qBack">戻る</button>
       ${q.type === 'multi' || q.skippable || answered ? `<span style="display:flex;gap:12px;align-items:center">${q.skippable && !answered ? '<button class="skip" type="button" id="qSkip">答えずに進む</button>' : ''}<button class="btn" type="button" id="qNext" ${answered || q.skippable ? '' : 'disabled'}>${V.q === Q.length - 1 ? 'ご提案を見る' : '次へ'}</button></span>` : ''}
-    </div>${PRIV()}`;
+    </div>${pics ? PHOTO_NOTE : ''}${PRIV()}`;
 }
 
 function qtyBox(d) {
@@ -860,7 +863,7 @@ function renderProp() {
       <p class="cnote">メールアプリが開き、ご回答とおすすめの内容が入った状態になります。お名前とご連絡先を書き添えて送信してください。開かない場合は ${esc(P.contact.email)} 宛にお送りください。</p>
       <a class="cbtn tel" href="${telHref()}"><b>電話で相談する</b><span>${esc(P.contact.phone)}</span></a>
     </div>
-    <p style="margin-top:24px"><button class="btn ghost" type="button" id="redo">質問に答え直す</button></p>${PRIV()}`;
+    <p style="margin-top:24px"><button class="btn ghost" type="button" id="redo">質問に答え直す</button></p>${PHOTO_NOTE}${PRIV()}`;
   return d;
 }
 
